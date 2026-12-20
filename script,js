@@ -1,0 +1,60 @@
+// --- AMBIL ELEMEN DOM ---
+const inputPages = document.getElementById("input-pages");
+const selectColor = document.getElementById("select-color");
+const selectPaper = document.getElementById("select-paper");
+const btnCalculate = document.getElementById("btn-calculate");
+
+const valUnitPrice = document.getElementById("val-unit-price");
+const valTotalPrice = document.getElementById("val-total-price");
+
+// --- FUNGSI FORMAT RUPIAH ---
+function formatRupiah(amount) {
+    return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        minimumFractionDigits: 0
+    }).format(amount);
+}
+
+// --- FUNGSI KALKULASI BIAYA CETAK ---
+function calculatePrintingCost() {
+    const pages = parseInt(inputPages.value) || 0;
+    const colorMode = selectColor.value;
+    const paperType = selectPaper.value;
+
+    let basePricePerPage = 0;
+
+    // Tentukan harga dasar berdasarkan mode warna
+    if (colorMode === "bw") {
+        basePricePerPage = 500; // Rp 500 per halaman B/W standar
+    } else {
+        basePricePerPage = 1500; // Rp 1.500 per halaman Warna standar
+    }
+
+    // Penyesuaian harga berdasarkan jenis kertas
+    let paperMultiplier = 1;
+    if (paperType === "photo") {
+        paperMultiplier = 2.5; // Kertas foto lebih mahal
+    } else if (paperType === "cardstock") {
+        paperMultiplier = 1.8; // Kertas karton / linen
+    }
+
+    const pricePerUnit = basePricePerPage * paperMultiplier;
+    const totalPrice = pricePerUnit * pages;
+
+    // Tampilkan hasil ke DOM
+    valUnitPrice.textContent = `${formatRupiah(pricePerUnit)} / hal`;
+    valTotalPrice.textContent = formatRupiah(totalPrice);
+}
+
+// --- EVENT LISTENERS ---
+btnCalculate.addEventListener("click", calculatePrintingCost);
+
+const controls = [inputPages, selectColor, selectPaper];
+controls.forEach((control) => {
+    control.addEventListener("input", calculatePrintingCost);
+    control.addEventListener("change", calculatePrintingCost);
+});
+
+// Inisialisasi awal
+calculatePrintingCost();
